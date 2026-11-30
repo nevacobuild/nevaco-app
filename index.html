@@ -264,6 +264,8 @@ details.fold:not([open])>summary h3{font-size:17px}
 .paysum .nums div span{display:block;font-size:12px;color:var(--label2);font-weight:500}
 .paysum .nums div b{font-family:var(--display);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .paysum .nums div:last-child{text-align:right}
+.paysum .overnote{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.4;color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.paysum .overnote b{display:block;margin-bottom:2px}
 .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .5s var(--ease)}
 .payl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.payl em{font-style:normal;color:var(--label2)}
@@ -1595,7 +1597,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.65 (Nov 23) · Send asks how';
+const APP_VERSION='1.66 (Nov 30) · Extras in totals, overpaid warning';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -1665,6 +1667,8 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 
 const total=r=>typeof r.ms?.tax==='number'?(+r.value||0)+r.ms.tax:(+r.value||0)*(r.hst?1.13:1);
 const paid=r=>(r.payments||[]).reduce((t,p)=>t+(+p.amount||0),0);
+const worth=r=>Math.round((total(r)+coTotal(r))*100)/100; /* contract + approved extras: what the job is worth now */
+const overpaid=r=>Math.max(0,Math.round((paid(r)-total(r)-coTotal(r))*100)/100); /* received more than contract + approved extras */
 const coTotal=r=>(Array.isArray(r.ms?.changes)?r.ms.changes:[]).filter(c=>c.status==='approved'||c.status==='done').reduce((t,c)=>t+(+c.amount||0),0)+(db.docs||[]).filter(d=>d.jobId===r.id&&d.kind==='change'&&d.status==='accepted').reduce((t,d)=>t+(+d.total||0),0);
 const balance=r=>Math.max(0,Math.round((total(r)+coTotal(r)-paid(r))*100)/100);
 function stepDone(r,k){
@@ -1688,6 +1692,7 @@ function nextStep(r){if(r.lost)return null;const done=STEPS.map(s=>stepDone(r,s.
 function payStatus(r){
   const t=total(r),p=paid(r);
   if(!t)return stepDone(r,'final')?{t:'Paid',cls:'green'}:null;
+  if(overpaid(r)>0.5)return{t:'Over '+kmoney(overpaid(r)),cls:'red'};
   if(balance(r)<=0.5)return{t:'Paid',cls:'green'};
   if(p>0)return{t:'Owes '+kmoney(balance(r)),cls:'purple'};
   if(stepDone(r,'contract')||stepDone(r,'complete'))return{t:'Unpaid',cls:'orange'};
@@ -2062,7 +2067,7 @@ $('pCal').addEventListener('click',e=>{const d=e.target.closest('.day,.mcell');i
 /* ---------- jobs list ---------- */
 const isJob=r=>['won','done'].includes(stageOf(r));
 const FILTERS=[
- {k:'won',n:'Active',s:['won'],ic:'won',c:'--s-won',sum:r=>total(r)},
+ {k:'won',n:'Active',s:['won'],ic:'won',c:'--s-won',sum:r=>worth(r)},
  {k:'done',n:'Completed',s:['done'],ic:'done',c:'--s-done'},
  {k:'owed',n:'To Collect',test:r=>!r.lost&&(stepDone(r,'contract')||stepDone(r,'complete'))&&balance(r)>0.5,ic:'pay',c:'--s-pay',sum:r=>balance(r)}
 ];
@@ -2088,7 +2093,7 @@ function renderList(){
     <span class="gl" style="--c:var(${P?PC[P.p]:st.c})">${ico(st.ic)}</span>
     <span class="rt"><b>${esc(r.name)}${P&&P.p<4?`<span class="ptag" style="--c:var(${PC[P.p]})">${PN[P.p]}</span>`:''}${r.sample?'<span class="tag">Example</span>':''}</b><span>${esc(r.address===r.name?r.city:r.address+', '+r.city)} · ${esc(r.type)}</span>
       <span class="mini" style="--c:var(${st.c})">${STEPS.map(s=>`<i class="${stepDone(r,s.k)?'on':''}" title="${s.n}"></i>`).join('')}${ps?`<span class="tag ${ps.cls} pp">${ps.t}</span>`:''}</span></span>
-    <span class="rv"><em>${total(r)?money(total(r)):''}</em>${ico('chev')}</span></button>`}).join('')
+    <span class="rv"><em>${worth(r)?money(worth(r)):''}</em>${ico('chev')}</span></button>`}).join('')
     :`<div class="empty"><b>${query?'No Results':'No Jobs Yet'}</b>${query?'Try a different name or street.':'A lead moves here when the contract is signed.'}</div>`;
 }
 $('list').onclick=e=>{const b=e.target.closest('.row');if(b)openDetail(b.dataset.id,true)};
@@ -2190,7 +2195,7 @@ function openCustomer(key){
         :`<div class="empty" style="padding:18px"><b style="font-size:15px">Nothing needed</b>This customer is all set.</div>`}</div></div>
     ${filesBlock(c.jobs.flatMap(j=>filesFor(j.id)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))),'attachCust',c.jobs.length>1?(f=>(job(f.job_id)?.type||'')):null)}
     <div class="block"><div class="label">Jobs <span>${c.jobs.length}</span></div>
-      <div class="group">${c.jobs.map(r=>{const st=STAGES[stageOf(r)],P=PRIOR.by.get(r.id);return `<button class="row" data-job="${r.id}"><span class="gl" style="--c:var(${P?PC[P.p]:st.c})">${ico(st.ic)}</span><span class="rt"><b>${esc(r.type||r.name)}</b><span>${esc(r.address||r.city||'')} · ${st.n}</span></span><span class="rv"><em>${total(r)?money(total(r)):''}</em>${ico('chev')}</span></button>`}).join('')}</div></div>
+      <div class="group">${c.jobs.map(r=>{const st=STAGES[stageOf(r)],P=PRIOR.by.get(r.id);return `<button class="row" data-job="${r.id}"><span class="gl" style="--c:var(${P?PC[P.p]:st.c})">${ico(st.ic)}</span><span class="rt"><b>${esc(r.type||r.name)}</b><span>${esc(r.address||r.city||'')} · ${st.n}</span></span><span class="rv"><em>${worth(r)?money(worth(r)):''}</em>${ico('chev')}</span></button>`}).join('')}</div></div>
     <div class="block group info">
       <div class="r"><span>Phone</span><b>${esc(c.phone)||'—'}</b></div>
       <div class="r"><span>Email</span><b>${esc(c.email)||'—'}</b></div>
@@ -3580,8 +3585,8 @@ function openDetail(id,pan){
       </div></div>
     <div class="block" data-g="money"><div class="label">Payments <span>${canRemind(r)?'<button id="remindBtn">Send reminder</button>&nbsp;&nbsp;':''}<button id="addPay">Record Payment</button></span></div>
       <div class="group">
-        <div class="paysum"><div class="nums"><div><span>Contract${r.hst?' + HST':''}${coTotal(r)?' + extras':''}</span><b>${T?money(T+coTotal(r)):'—'}</b></div><div><span>Paid</span><b>${money(P)||'$0'}</b></div><div><span>Balance</span><b style="color:${B>0.5?'var(--s-pay)':'var(--green)'}">${T?money(B):'—'}</b></div></div>
-          <div class="bar"><i style="width:${T?Math.min(100,P/(T+coTotal(r))*100):0}%"></i></div></div>
+        <div class="paysum"><div class="nums"><div><span>Contract${r.hst?' + HST':''}${coTotal(r)?' + extras':''}</span><b>${T?money(T+coTotal(r)):'—'}</b></div><div><span>Paid</span><b>${money(P)||'$0'}</b></div><div><span>${overpaid(r)>0.5?'Received too much':'Balance'}</span><b style="color:${overpaid(r)>0.5?'var(--red)':B>0.5?'var(--s-pay)':'var(--green)'}">${T?(overpaid(r)>0.5?'+'+money(overpaid(r)):money(B)):'—'}</b></div></div>
+          <div class="bar"><i style="width:${T?Math.min(100,P/(T+coTotal(r))*100):0}%${overpaid(r)>0.5?';background:var(--red)':''}"></i></div>${overpaid(r)>0.5?`<div class="overnote"><b>Received ${money(overpaid(r))} more than the contract${coTotal(r)?' + extras':''} (${money(T+coTotal(r))}).</b> Possible reasons: a payment was entered twice; an extra job was paid but not added as a change order; the discount or HST on the contract changed after the customer paid.</div>`:''}</div>
         ${r.payments.map((p,i)=>{const m=pmOf(p),rest=payNoteRest(p),cb=cashBy(p);return `<div class="pay"><span class="payl"><input type="date" class="payd" data-payd="${i}" value="${esc(p.date)}" aria-label="Date received">${rest?'<em>'+esc(rest)+'</em>':''}<select class="paym" data-paym="${i}" aria-label="How they paid">${['','e-Transfer','Cheque','Cash','Other'].map(o=>`<option value="${o}"${o===m?' selected':''}>${o||'How paid?'}</option>`).join('')}</select>${m==='Cash'?`<select class="paym${cb?'':' need'}" data-payw="${i}" aria-label="Who took the cash"><option value="">Who took it?</option>${PARTNERS.map(n=>`<option${n===cb?' selected':''}>${n}</option>`).join('')}</select>`:''}</span><span><b>${money(p.amount)}</b><button data-delpay="${i}" aria-label="Remove payment">${ico('x')}</button></span></div>`}).join('')}
         ${inlinePay==='extra'?`<div class="inline" style="padding-left:14px"><input id="payAmt" inputmode="decimal" placeholder="Amount" value="${B||''}"><input id="payDate" type="date" value="${today()}" max="${today()}" aria-label="Date received"><select id="payHow" aria-label="How they paid"><option>e-Transfer</option><option>Cheque</option><option>Cash</option><option>Other</option></select><select id="payWho" aria-label="Who took the cash" hidden><option value="">Who took the cash?</option>${PARTNERS.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn" id="payOk">Record</button><button class="btn gray" id="payNo">Cancel</button></div>`:''}
       </div></div>
