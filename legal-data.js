@@ -1,6 +1,6 @@
 // NEVACO BUILD: lawyer meeting checklist (questions only; ticks and notes live in Supabase table legal_checklist)
 window.LEGAL_BRANCHES=[
-{t:"Company, partners & ownership",fa:"ساختار شرکت و شرکا",
+{s:"Company",t:"Company, partners & ownership",fa:"ساختار شرکت و شرکا",
 why:"Right now the split (my business partner 2/3, me 1/3) lives on a handshake. If someone leaves, gets sick, or you sell, paper decides — not memory.",
 q:[
 ["Is NEVACO BUILD INC set up right for us (Ontario vs federal, share classes)? Do the shares actually match the split: my partner 2/3, me 1/3?",1],
@@ -10,7 +10,7 @@ q:[
 ["Is our minute book, annual return and register of individuals with significant control up to date? Can your firm keep it?"]],
 prep:["Articles of incorporation and corporation number","Minute book (if any) and who the directors / officers are","Written note of how profit and expenses are split today (partner 2/3, me 1/3)"]},
 
-{t:"Client contract — show ours",fa:"قرارداد با مشتری (قرارداد خودمون رو نشون بده)",
+{s:"Contract",t:"Client contract — show ours",fa:"قرارداد با مشتری (قرارداد خودمون رو نشون بده)",
 why:"Our estimate / quotation letters (e.g. Aurora laundry $8,900, Whitby bathrooms $22,000) are basically the contract today. One strong template set protects every job.",
 q:[
 ["Here is our current estimate / quotation. Is it a binding contract as written? What is missing?",1],
@@ -30,7 +30,7 @@ q:[
 ["Which templates should we have? (small job, large reno, commercial, change order, completion sign-off, warranty certificate)",1]],
 prep:["Current quotation / estimate template (white letterhead + dark version)","2–3 real signed examples","Invoice template and any terms printed on it","Any job where a client argued about scope or price"]},
 
-{t:"Getting paid — liens & holdback",fa:"گرفتن پول، lien و holdback",
+{s:"Getting paid",t:"Getting paid — liens & holdback",fa:"گرفتن پول، lien و holdback",
 why:"The Construction Act changed on Jan 1, 2026 (prompt payment, adjudication, holdback release). The lien deadline is short — miss it and the security is gone.",
 q:[
 ["Does the Construction Act (holdback, prompt payment, adjudication) apply to our homeowner renovations, or only to bigger / commercial work?",1],
@@ -41,7 +41,7 @@ q:[
 ["Can we charge interest on late invoices, and at what rate must it be stated?"]],
 prep:["List of any unpaid or disputed invoices with amounts and dates","Sample invoice","Payment terms used today (cash, cheque, e-Transfer, due on receipt)"]},
 
-{t:"Subcontractors & workers",fa:"پیمانکارهای جزء و نیروها",
+{s:"Subcontractors",t:"Subcontractors & workers",fa:"پیمانکارهای جزء و نیروها",
 why:"We use licensed trades and subcontractors. If a sub has no WSIB, gets hurt, or does bad work, we can end up paying.",
 q:[
 ["We need a subcontract template: scope, price, insurance, WSIB clearance, warranty back to us, no direct deals with our clients, safety.",1],
@@ -52,7 +52,7 @@ q:[
 ["Non-solicitation and confidentiality for subs and future employees."]],
 prep:["List of regular subs and trades","Their insurance and WSIB certificates if you have them","How subs are paid today (cash, e-Transfer, invoices?)"]},
 
-{t:"Insurance & risk",fa:"بیمه و ریسک",
+{s:"Insurance",t:"Insurance & risk",fa:"بیمه و ریسک",
 why:"Insurance is the backstop when a contract clause fails. The lawyer should tell you what limits clients' contracts and the law expect.",
 q:[
 ["Is our liability insurance limit enough for residential and commercial? Do we need completed-operations, tools/equipment, vehicle, umbrella?"],
@@ -62,7 +62,7 @@ q:[
 ["Anything I should never sign personally (personal guarantees on supplier accounts, leases)?"]],
 prep:["Insurance policy and certificate","Any claim history"]},
 
-{t:"Licences, engineering & permits",fa:"مجوزها، مهندسی و پرمیت",
+{s:"Licences",t:"Licences, engineering & permits",fa:"مجوزها، مهندسی و پرمیت",
 why:"I'm a P.Eng and Red Seal electrician — but the company is what clients hire. What the company itself needs is a separate question.",
 q:[
 ["To advertise and do electrical work as a company, do we need an ECRA/ESA Licensed Electrical Contractor licence? Same for gas/HVAC (TSSA) and plumbing?",1],
@@ -72,7 +72,7 @@ q:[
 ["Who is legally responsible when a permit was required but the homeowner said 'no permit'?"]],
 prep:["P.Eng and Red Seal licence numbers","List of services on nevacobuild.ca"]},
 
-{t:"Tax, accounting & money flow",fa:"مالیات، حسابداری و جریان پول",
+{s:"Tax & money",t:"Tax, accounting & money flow",fa:"مالیات، حسابداری و جریان پول",
 why:"Partly a lawyer question, mostly an accountant one — ask the lawyer how the structure affects tax and who they'd refer.",
 q:[
 ["HST: we're not registered yet. When must we register, and what happens to past jobs where we did or didn't charge HST?",1],
@@ -83,7 +83,7 @@ q:[
 ["Can you refer an accountant who works with contractors, and coordinate with them?"]],
 prep:["2026 revenue so far and number of jobs","Bank accounts used for the business","Expense tracker / bookkeeping method"]},
 
-{t:"Disputes playbook",fa:"سناریوهای دعوا — سیستم برای همه شرایط",
+{s:"Disputes",t:"Disputes playbook",fa:"سناریوهای دعوا — سیستم برای همه شرایط",
 why:"For each scenario ask: which clause protects us, what do we send, and when do we call you. This becomes our internal SOP.",
 q:[
 ["Client refuses to pay the final invoice or holds back for 'deficiencies'.",1],
@@ -97,7 +97,7 @@ q:[
 ["What should we send at the first sign of trouble — any standard notice letter?"]],
 prep:["One or two real problem stories from past jobs"]},
 
-{t:"Marketing, brand & data",fa:"مارکتینگ، برند و اطلاعات مشتری",
+{s:"Marketing",t:"Marketing, brand & data",fa:"مارکتینگ، برند و اطلاعات مشتری",
 why:"The website, HubSpot, Meta Pixel, realtor referrals and reviews each carry small legal rules.",
 q:[
 ["Realtor referral commission paid at signing: is it legal, and what disclosure do realtors and clients need?",1],
@@ -108,7 +108,7 @@ q:[
 ["Who should legally own the domain, website, app and HubSpot — the company, not a person?"]],
 prep:["nevacobuild.ca on your phone","Realtor referral email/PDF"]},
 
-{t:"Working with this lawyer",fa:"کار با همین وکیل — هزینه و قدم بعدی",
+{s:"Lawyer & fees",t:"Working with this lawyer",fa:"کار با همین وکیل — هزینه و قدم بعدی",
 why:"End the hour with a clear list of deliverables, prices and dates.",
 q:[
 ["Flat fee for the full template package (client contracts, change order, subcontract, shareholders' agreement)? Or hourly — rate?",1],

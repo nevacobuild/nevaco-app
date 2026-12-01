@@ -6,10 +6,14 @@ create table if not exists public.legal_checklist (
   id text primary key default 'main',
   checked jsonb not null default '{}'::jsonb,
   notes jsonb not null default '{}'::jsonb,
+  files jsonb not null default '{}'::jsonb,
   share_on boolean not null default false,
   share_token text unique not null default replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''),
   updated_at timestamptz default now()
 );
+-- documents to show the lawyer (stored privately in the job-files bucket under legal/)
+alter table public.legal_checklist add column if not exists files jsonb not null default '{}'::jsonb;
+
 drop trigger if exists legal_checklist_touch on public.legal_checklist;
 create trigger legal_checklist_touch before update on public.legal_checklist for each row execute function public.touch_updated_at();
 
