@@ -1606,7 +1606,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.76 (Nov 30) · Receipts 3 per row';
+const APP_VERSION='1.77 (Nov 30) · Report PDF named address - customer';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -2984,7 +2984,7 @@ let repJob=null;
 function openReport(r){repJob=r;paintReport();$('repView').hidden=false;document.body.classList.add('rep-open');$('repScroll').scrollTop=0}
 function closeReport(){$('repView').hidden=true;document.body.classList.remove('rep-open');repJob=null}
 $('repClose').onclick=closeReport;$('repRcpt').onchange=()=>paintReport();
-$('repPrint').onclick=async()=>{const t=document.title;document.title=`${repJob?.name||'Project'} - financial report`;
+$('repPrint').onclick=async()=>{const t=document.title;document.title=[repJob?.address,repJob?.name].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' - ').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Project report';
   if($('repRcpt').checked){const ims=[...$('repPage').querySelectorAll('.rp-rcpts img')];await Promise.race([Promise.all(ims.map(i=>i.complete&&i.naturalWidth?1:new Promise(ok=>{i.onload=i.onerror=ok}))),new Promise(ok=>setTimeout(ok,20000))])}
   window.print();setTimeout(()=>document.title=t,800)};
 function paintReport(){const r=repJob?job(repJob.id):null;if(!r){closeReport();return}repJob=r;
