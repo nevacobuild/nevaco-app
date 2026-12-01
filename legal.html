@@ -116,7 +116,9 @@ const authStorage={getItem:k=>safe(()=>localStorage.getItem(k))??safe(()=>sessio
 const B=window.LEGAL_BRANCHES||[],TOP=window.LEGAL_TOP||[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const token=new URLSearchParams(location.search).get('t');const RO=!!token;
+const token=new URLSearchParams(location.search).get('t');let RO=!!token,GUEST=false;
+const GH='de652e3983d56f323592d1a422dcca905ee9de3318cae01f0c5487bca6211c0e';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const sb=window.supabase.createClient(SB_URL,SB_KEY,RO?{auth:{persistSession:false}}:{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage,storageKey:'nevaco-auth'}});
 let st={checked:{},notes:{},files:{},share_on:false,share_token:''},cloud=false,signed=false;const open=new Set(),urls={};let sure=null;
 const LK='nevaco-legal-local',all=B.reduce((a,b)=>a+b.q.length,0),app=$('app');
@@ -165,7 +167,7 @@ function bodyHTML(){
   const d=Object.values(st.checked).filter(Boolean).length,url=location.origin+location.pathname+'?t='+st.share_token;
   return `<div><h1>Company legal</h1><p class="sub">What to ask, what to bring, and the documents to show — branch by branch.<span class="fa">هر شاخه رو باز کن، بپرس، تیک بزن، مدرک‌ها رو نشون بده.</span></p></div>
   ${!RO&&!cloud?'<div class="banner">One-time setup: run <b>sql/16-legal.sql</b> in Supabase. Until then ticks and notes stay on this device and the share link is off. Documents already work.</div>':''}
-  ${RO?'<div class="banner">Read-only view shared by NEVACO BUILD.</div>':''}
+  ${RO?`<div class="banner">Read-only view shared by NEVACO BUILD.${GUEST?' <button class="btn" id="gOut" style="min-height:32px;margin-left:8px">Sign out</button>':''}</div>`:''}
   <div class="card"><div class="prog"><b>${d}<span style="color:var(--label3)">/${all}</span></b><span>questions covered</span></div><div class="meter"><i style="width:${all?Math.round(d/all*100):0}%"></i></div></div>
   <div class="btns"><button class="btn" id="oa">Open all</button><button class="btn" id="ca">Close all</button>${RO?'':'<button class="btn" id="cp">Copy questions + notes</button>'}</div>
   <p class="saved" id="saved"></p>
@@ -214,6 +216,7 @@ app.addEventListener('click',async e=>{
     if(sure!==f.path){sure=f.path;paint();return}
     sure=null;st.files[i].splice(k,1);paint();sb.storage.from(BUCKET).remove([f.path]).then(()=>listDocs(i)).then(paint,()=>{});return}
   const dc=e.target.closest('[data-doc]');if(dc){const[i,k]=dc.dataset.doc.split(':').map(Number);showDoc(i,k);return}
+  if(e.target.id==='gOut'){safe(()=>sessionStorage.removeItem('nevaco-legal-guest'));location.reload();return}
   if(e.target.id==='oa'){B.forEach((b,i)=>open.add(i));redraw()}
   if(e.target.id==='ca'){open.clear();redraw()}
   if(e.target.id==='cp'){const txt=B.map((b,i)=>`${i+1}. ${b.t}\n`+b.q.map((q,j)=>`  [${st.checked[i+'-'+j]?'x':' '}] ${q[1]?'★ ':''}${q[0]}`).join('\n')+(st.notes[i]?`\n  NOTES: ${st.notes[i]}`:'')+((st.files[i]||[]).length?`\n  DOCUMENTS: ${st.files[i].map(f=>f.name).join(', ')}`:'')).join('\n\n');
@@ -236,13 +239,24 @@ app.addEventListener('change',async e=>{
 });
 app.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.n;if(n==null||RO)return;st.notes[n]=e.target.value;persist()});
 
+function enterGuest(){RO=true;GUEST=true;render()}
+function loginForm(err){app.innerHTML=`<div class="msg" style="margin-top:18vh"><img src="logo-light.png" alt="NEVACO BUILD" style="width:180px;margin-bottom:26px"><b>Legal checklist</b><p>Sign in to view</p>
+  <form id="gForm" style="display:grid;gap:10px;text-align:left" autocomplete="on">
+   <input id="gU" placeholder="Username" autocomplete="username" autocapitalize="off" style="min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px">
+   <input id="gP" type="password" placeholder="Password" autocomplete="current-password" style="min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px">
+   ${err?`<p style="color:var(--red);margin:0;font-size:14px">${esc(err)}</p>`:''}
+   <button class="btn solid" style="min-height:48px;font-weight:600">Sign in</button></form>
+  <p style="margin-top:22px;font-size:13.5px"><a href="./" style="color:var(--label3)">NEVACO team? Open the Job Map</a></p></div>`;
+  $('gForm').onsubmit=async e=>{e.preventDefault();const u=$('gU').value.trim().toLowerCase(),p=$('gP').value.trim();
+    if(await sha('nevaco-legal|'+u+'|'+p)===GH){safe(()=>sessionStorage.setItem('nevaco-legal-guest','1'));enterGuest()}else loginForm('Wrong username or password')};
+  $('gU').focus()}
 function msg(t,p,btn){app.innerHTML=`<div class="msg"><b>${esc(t)}</b><p>${esc(p)}</p>${btn||''}</div>`}
 async function start(){
   if(RO){try{const r=await sb.rpc('get_shared_legal',{p_token:token});if(r.error)throw r.error;
       if(!r.data){msg('Link not active','This link was turned off or replaced. Ask NEVACO BUILD for a new one.');return}
       st.checked=r.data.checked||{};render()}catch(e){msg('Could not load','Check your connection and try again.')}return}
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){msg('Sign in first','Open the Job Map, sign in, then come back to Legal.','<a class="btn solid" href="./" style="display:inline-flex;align-items:center;text-decoration:none">Open Job Map</a>');return}
+  if(!session){if(safe(()=>sessionStorage.getItem('nevaco-legal-guest'))==='1'){enterGuest();return}loginForm();return}
   signed=true;const local=safe(()=>JSON.parse(localStorage.getItem(LK)||'null'));
   const r=await sb.from('legal_checklist').select('*').eq('id','main').maybeSingle();
   if(!r.error&&r.data){cloud=true;st={...r.data,checked:r.data.checked||{},notes:r.data.notes||{},files:{}};
