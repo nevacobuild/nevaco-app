@@ -1601,7 +1601,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.67 (Nov 30) · Invoice lists each payment';
+const APP_VERSION='1.68 (Nov 30) · Report shows payments as recorded';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -3005,9 +3005,12 @@ function paintReport(){const r=repJob?job(repJob.id):null;if(!r){closeReport();r
         <tr><th>Project status</th><td>${esc(st.n)}</td></tr>
         <tr><th>Payment terms</th><td>${esc(terms)||'—'}</td></tr>
         ${r.notes?`<tr><th>Notes</th><td>${esc(r.notes.split('\n')[0].slice(0,160))}</td></tr>`:''}</table></section>
-      <section><h4>Payment schedule</h4><table class="rp-t"><thead><tr><th>Due date</th><th>Description</th><th class="n">Scheduled</th><th class="n">Received</th><th>Status</th><th>Notes</th></tr></thead><tbody>
-        ${sch.map(x=>`<tr><td>${x.due?fmtDate(x.due):''}</td><td>${esc(x.d)}</td><td class="n">${x.amt?cents(x.amt):''}</td><td class="n">${x.got?cents(x.got):''}</td><td><span class="rp-st ${x.st.toLowerCase()}">${x.st}</span></td><td class="sm">${esc(x.notes.join(', '))}</td></tr>`).join('')}
-        </tbody><tfoot><tr><td></td><td>Total</td><td class="n">${cents(sch.reduce((t,x)=>t+x.amt,0))}</td><td class="n">${cents(f.rec)}</td><td colspan="2"></td></tr></tfoot></table>
+      <section><h4>Payment schedule (plan)</h4><table class="rp-t"><thead><tr><th>Due date</th><th>Description</th><th class="n">Scheduled</th><th>Status</th></tr></thead><tbody>
+        ${sch.filter(x=>!x.other).map(x=>`<tr><td>${x.due?fmtDate(x.due):''}</td><td>${esc(x.d)}</td><td class="n">${x.amt?cents(x.amt):''}</td><td><span class="rp-st ${x.st.toLowerCase()}">${x.st}</span></td></tr>`).join('')}
+        </tbody><tfoot><tr><td></td><td>Total scheduled</td><td class="n">${cents(sch.reduce((t,x)=>t+x.amt,0))}</td><td></td></tr></tfoot></table>
+        <h4 style="margin-top:14px">Payments received (as recorded)</h4><table class="rp-t"><thead><tr><th>Date</th><th>How</th><th>Note</th><th class="n">Amount</th></tr></thead><tbody>
+        ${payList(r).map(q=>`<tr><td>${q.date?new Date(q.date+'T12:00').toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'}):''}</td><td>${esc(q.how||'')}</td><td class="sm">${esc(q.note||'')}</td><td class="n">${cents(q.amount)}</td></tr>`).join('')||'<tr><td colspan="4">No payments recorded</td></tr>'}
+        </tbody><tfoot><tr><td></td><td></td><td>Total received</td><td class="n">${cents(f.rec)}</td></tr></tfoot></table>
         <table class="rp-kv rp-sum"><tr><th>Contract amount (base)${r.hst?' incl. HST':''}</th><td>${cents(f.base)}</td></tr><tr><th>Extra jobs / change orders (+)</th><td>${cents(f.co)}</td></tr><tr class="b"><th>Total contract value (=)</th><td>${cents(f.tcv)}</td></tr>
           <tr><th>Total payments received</th><td>${cents(f.rec)}</td></tr><tr><th class="sm">of which HST received</th><td class="sm">${cents(f.hstIn)}</td></tr>${f.salesGross?`<tr><th>Items sold from the job (+)</th><td>${cents(f.salesGross)}</td></tr>`:''}<tr><th>Remaining receivable</th><td>${cents(f.recv)}</td></tr><tr><th>Less HST received (keep for CRA)</th><td>(${cents(f.hstTotal)})</td></tr><tr><th>Total expenses (net of returns)</th><td>${cents(f.net)}</td></tr>
           <tr class="b p"><th>Project profit / (loss)</th><td>${neg(f.profit)}</td></tr></table></section></div>
