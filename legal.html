@@ -118,7 +118,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token=new URLSearchParams(location.search).get('t');const RO=!!token;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,RO?{auth:{persistSession:false}}:{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage,storageKey:'nevaco-auth'}});
-let st={checked:{},notes:{},files:{},share_on:false,share_token:''},cloud=false,filesOk=false;const open=new Set(),urls={};let sure=null;
+let st={checked:{},notes:{},files:{},share_on:false,share_token:''},cloud=false,signed=false;const open=new Set(),urls={};let sure=null;
 const LK='nevaco-legal-local',all=B.reduce((a,b)=>a+b.q.length,0),app=$('app');
 const ext=n=>(String(n).split('.').pop()||'').toLowerCase();
 const isImg=f=>/^image\//.test(f.mime||'')||['jpg','jpeg','png','gif','webp','heic'].includes(ext(f.name));
@@ -149,12 +149,12 @@ function docsHTML(i){
   if(RO)return '';
   const fs=st.files[i]||[];
   return `<div><h3>DOCUMENTS FOR THE LAWYER</h3><div class="docs">${fs.map((f,k)=>{const u=urls[f.path];return `<div class="doc" role="button" tabindex="0" data-doc="${i}:${k}"><span class="th">${isImg(f)&&u?`<img src="${esc(u)}" alt="">`:esc(ext(f.name).toUpperCase().slice(0,4)||'FILE')}</span><span><b>${esc(f.name)}</b><small>${kb(f.size||0)}</small></span><button class="del${sure===f.path?' sure':''}" data-del="${i}:${k}" aria-label="Remove ${esc(f.name)}">${sure===f.path?'Delete?':'✕'}</button></div>`}).join('')}
-   ${cloud?`<label class="up" id="up${i}"><input type="file" multiple data-up="${i}" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"><span>＋ Add document or photo</span></label>`:'<p class="note">Uploads work after the one-time setup.</p>'}
+   ${signed?`<label class="up" id="up${i}"><input type="file" multiple data-up="${i}" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"><span>＋ Add document or photo</span></label>`:'<p class="note">Sign in to the Job Map to add documents.</p>'}
    ${fs.length?'<p class="note">Tap a document to show it full screen.</p>':''}</div></div>`;
 }
 function branch(b,i){
   const n=b.q.filter((q,j)=>st.checked[i+'-'+j]).length,o=open.has(i);
-  return `<div class="br${o?' open':''}" id="b${i+1}"><button aria-expanded="${o}" data-open="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"><b>${esc(b.t)}</b><span class="fa">${esc(b.fa)}</span></span><span class="c${n===b.q.length?' full':''}">${n}/${b.q.length}</span></button>
+  return `<div class="br${o?' open':''}" id="b${i+1}"><button aria-expanded="${o}" data-open="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"><b>${esc(b.t)}</b><span class="fa">${esc(b.fa)}</span></span><span class="c${n===b.q.length?' full':''}">${(st.files[i]||[]).length?st.files[i].length+(st.files[i].length>1?' docs · ':' doc · '):''}${n}/${b.q.length}</span></button>
   ${o?`<div class="bd"><div class="why">${esc(b.why)}</div>
    <div><h3>ASK</h3>${b.q.map((q,j)=>{const k=i+'-'+j,on=!!st.checked[k];return `<label class="q${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}${RO?' disabled':''}><span>${q[1]?'<span class="star">★ </span>':''}${esc(q[0])}</span></label>`}).join('')}</div>
    <div><h3>PREPARE</h3><ul class="prep">${b.prep.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
@@ -164,7 +164,7 @@ function branch(b,i){
 function bodyHTML(){
   const d=Object.values(st.checked).filter(Boolean).length,url=location.origin+location.pathname+'?t='+st.share_token;
   return `<div><h1>Company legal</h1><p class="sub">What to ask, what to bring, and the documents to show — branch by branch.<span class="fa">هر شاخه رو باز کن، بپرس، تیک بزن، مدرک‌ها رو نشون بده.</span></p></div>
-  ${!RO&&!cloud?'<div class="banner">One-time setup: run <b>sql/16-legal.sql</b> in Supabase. Until then ticks and notes stay on this device and uploads are off.</div>':''}
+  ${!RO&&!cloud?'<div class="banner">One-time setup: run <b>sql/16-legal.sql</b> in Supabase. Until then ticks and notes stay on this device and the share link is off. Documents already work.</div>':''}
   ${RO?'<div class="banner">Read-only view shared by NEVACO BUILD.</div>':''}
   <div class="card"><div class="prog"><b>${d}<span style="color:var(--label3)">/${all}</span></b><span>questions covered</span></div><div class="meter"><i style="width:${all?Math.round(d/all*100):0}%"></i></div></div>
   <div class="btns"><button class="btn" id="oa">Open all</button><button class="btn" id="ca">Close all</button>${RO?'':'<button class="btn" id="cp">Copy questions + notes</button>'}</div>
@@ -188,13 +188,15 @@ let saveT;
 function persist(){
   safe(()=>localStorage.setItem(LK,JSON.stringify({checked:st.checked,notes:st.notes})));
   if(!cloud)return;clearTimeout(saveT);if($('saved'))$('saved').textContent='Saving…';
-  saveT=setTimeout(async()=>{const r=await sb.from('legal_checklist').update({checked:st.checked,notes:st.notes,...(filesOk?{files:st.files}:{})}).eq('id','main');if($('saved'))$('saved').textContent=r.error?'Could not save — check connection':'Saved'},500);
+  saveT=setTimeout(async()=>{const r=await sb.from('legal_checklist').update({checked:st.checked,notes:st.notes,}).eq('id','main');if($('saved'))$('saved').textContent=r.error?'Could not save — check connection':'Saved'},500);
 }
 async function signFor(){
-  if(RO||!cloud)return;const need=[];open.forEach(i=>(st.files[i]||[]).forEach(f=>{if(!urls[f.path])need.push(f.path)}));
+  if(RO||!signed)return;const need=[];open.forEach(i=>(st.files[i]||[]).forEach(f=>{if(!urls[f.path])need.push(f.path)}));
   if(!need.length)return;const r=await sb.storage.from(BUCKET).createSignedUrls(need,3600);
   if(!r.error&&r.data){r.data.forEach(d=>{if(d.signedUrl)urls[d.path]=d.signedUrl});paint()}
 }
+async function listDocs(i){const r=await sb.storage.from(BUCKET).list('legal/b'+(i+1),{limit:200,sortBy:{column:'created_at',order:'asc'}});
+  if(r.error||!r.data)return;st.files[i]=r.data.filter(o=>o.id&&o.name!=='.emptyFolderPlaceholder').map(o=>({name:o.name.replace(/^\d{10,}-/,''),path:'legal/b'+(i+1)+'/'+o.name,size:(o.metadata&&o.metadata.size)||0,mime:(o.metadata&&o.metadata.mimetype)||''}))}
 function go(i){open.add(i);redraw();const el=$('b'+(i+1));el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function showDoc(i,k){
   const f=(st.files[i]||[])[k],u=f&&urls[f.path];if(!f)return;if(!u){signFor();return}
@@ -210,7 +212,7 @@ app.addEventListener('click',async e=>{
   const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;open.has(i)?open.delete(i):open.add(i);redraw();return}
   const dl=e.target.closest('[data-del]');if(dl){e.stopPropagation();const[i,k]=dl.dataset.del.split(':').map(Number),f=st.files[i][k];
     if(sure!==f.path){sure=f.path;paint();return}
-    sure=null;st.files[i].splice(k,1);paint();persist();sb.storage.from(BUCKET).remove([f.path]).then(()=>{},()=>{});return}
+    sure=null;st.files[i].splice(k,1);paint();sb.storage.from(BUCKET).remove([f.path]).then(()=>listDocs(i)).then(paint,()=>{});return}
   const dc=e.target.closest('[data-doc]');if(dc){const[i,k]=dc.dataset.doc.split(':').map(Number);showDoc(i,k);return}
   if(e.target.id==='oa'){B.forEach((b,i)=>open.add(i));redraw()}
   if(e.target.id==='ca'){open.clear();redraw()}
@@ -228,8 +230,8 @@ app.addEventListener('change',async e=>{
     st.files[i]=st.files[i]||[];let failed=0;
     for(const f of e.target.files){const path=`legal/b${i+1}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;
       const r=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined,upsert:false});
-      if(r.error){failed++;continue}st.files[i].push({name:f.name,path,size:f.size,mime:f.type||'',at:new Date().toISOString()})}
-    redraw();persist();if(failed&&$('saved'))$('saved').textContent=failed+' file(s) could not upload';return}
+      if(r.error){failed++;continue}}
+    await listDocs(i);redraw();if(failed&&$('saved'))$('saved').textContent=failed+' file(s) could not upload';return}
   if(e.target.id==='shOn'){const on=e.target.checked;const r=await sb.from('legal_checklist').update({share_on:on}).eq('id','main');if(!r.error)st.share_on=on;paint()}
 });
 app.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.n;if(n==null||RO)return;st.notes[n]=e.target.value;persist()});
@@ -241,12 +243,12 @@ async function start(){
       st.checked=r.data.checked||{};render()}catch(e){msg('Could not load','Check your connection and try again.')}return}
   const {data:{session}}=await sb.auth.getSession();
   if(!session){msg('Sign in first','Open the Job Map, sign in, then come back to Legal.','<a class="btn solid" href="./" style="display:inline-flex;align-items:center;text-decoration:none">Open Job Map</a>');return}
-  const local=safe(()=>JSON.parse(localStorage.getItem(LK)||'null'));
+  signed=true;const local=safe(()=>JSON.parse(localStorage.getItem(LK)||'null'));
   const r=await sb.from('legal_checklist').select('*').eq('id','main').maybeSingle();
-  if(!r.error&&r.data){cloud=true;filesOk='files' in r.data;st={...r.data,checked:r.data.checked||{},notes:r.data.notes||{},files:r.data.files||{}};
+  if(!r.error&&r.data){cloud=true;st={...r.data,checked:r.data.checked||{},notes:r.data.notes||{},files:{}};
     if(local&&!Object.keys(st.checked).length&&!Object.keys(st.notes).length&&(Object.keys(local.checked||{}).length||Object.keys(local.notes||{}).length)){st.checked=local.checked||{};st.notes=local.notes||{};persist()}}
   else if(local){st.checked=local.checked||{};st.notes=local.notes||{}}
-  render();
+  render();await Promise.all(B.map((b,i)=>listDocs(i)));paint();
 }
 start();
 }
