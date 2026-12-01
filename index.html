@@ -265,6 +265,10 @@ details.fold:not([open])>summary h3{font-size:17px}
 .paysum .nums div b{font-family:var(--display);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .paysum .nums div:last-child{text-align:right}
 .paysum .overnote{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.4;color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.paylist{margin:6px 0 2px;padding:10px 12px;border-radius:10px;background:var(--fill,rgba(120,120,128,.1));font-size:13px}
+.paylist b{display:block;margin-bottom:4px}
+.paylist div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.paylist em{font-style:normal;font-variant-numeric:tabular-nums}
 .paysum .overnote b{display:block;margin-bottom:2px}
 .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .5s var(--ease)}
@@ -1241,7 +1245,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
         <label id="d-lumprow"><span>Total price</span><input id="d-lump" inputmode="decimal" placeholder="$0"></label>
         <label id="d-discrow"><span>Discount</span><input id="d-disc" inputmode="decimal" placeholder="$0 off the final total (after HST)"></label>
         <label class="sw" id="d-hstrow"><span>Add HST (13%)</span><input id="d-hst" type="checkbox"></label>
-        <label id="d-creditrow" hidden><span>Less paid</span><input id="d-credit" inputmode="decimal" placeholder="$0 already received"></label>
+        <label id="d-creditrow" hidden><span>Less paid</span><input id="d-credit" inputmode="decimal" placeholder="$0 already received"></label><div id="d-paylist" class="paylist" hidden></div>
         <label><span>Deposit</span><select id="d-dep"><option value="0">No deposit</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option></select></label>
       </div>
       <div class="dtotals" id="d-totals"></div>
@@ -1597,7 +1601,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.66 (Nov 30) · Extras in totals, overpaid warning';
+const APP_VERSION='1.67 (Nov 30) · Invoice lists each payment';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -2879,6 +2883,7 @@ const paySegs=p=>String(p.note||'').split(' · ').map(x=>x.trim()).filter(Boolea
 const pmOf=p=>{const s=paySegs(p).find(x=>PMETH.some(m=>m.toLowerCase()===x.toLowerCase()));return s?PMETH.find(m=>m.toLowerCase()===s.toLowerCase()):''};
 const payNoteRest=p=>paySegs(p).filter(x=>!PMETH.some(m=>m.toLowerCase()===x.toLowerCase())&&!/^Received by /i.test(x)).join(' · ');
 const cashBy=p=>{const s=paySegs(p).find(x=>/^Received by /i.test(x));return s?s.replace(/^Received by /i,'').trim():''};
+const payList=r=>(r.payments||[]).filter(p=>+p.amount).map(p=>({date:p.date||'',amount:Math.round((+p.amount)*100)/100,how:pmOf(p),note:payNoteRest(p)})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 const setPayNote=(p,how,who)=>{p.note=[payNoteRest(p),how,how==='Cash'&&who?'Received by '+who:''].filter(Boolean).join(' · ')};
 const isCashPay=p=>pmOf(p)==='Cash';
 const r2=v=>Math.round((Number(v)||0)*100)/100;
@@ -3927,7 +3932,7 @@ function buildInvoice(r){
   const base={id:uid(),jobId:r.id,kind:'invoice',number:nextDocNumber('invoice'),status:'draft',date:today(),dueDate:today(),hst,depositPct:0,notes:'',terms:'',token:newToken(),ref:est?.number||'',credit:0,lump:null,_new:true};
   if(!stepDone(r,'deposit')&&!stepDone(r,'complete')){const pct=est?.depositPct||30;
     return Object.assign(base,{title:`Deposit – ${title}`,items:[{d:`Deposit (${pct}%) for ${title.toLowerCase()}${est?' as per estimate '+est.number:''}`,a:sub?Math.round(sub*pct)/100:null}]})}
-  return Object.assign(base,{title:`Final Invoice – ${title}`,items:[{d:`${title} – contract price${est?' as per estimate '+est.number:''}`,a:sub||null}],credit:Math.round(paid(r)*100)/100})}
+  return Object.assign(base,{title:`Final Invoice – ${title}`,items:[{d:`${title} – contract price${est?' as per estimate '+est.number:''}`,a:sub||null}],credit:Math.round(paid(r)*100)/100,extra:{pays:payList(r)}})}
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 /* the discount (d.extra.discount) comes off the FINAL total, after HST. The stored subtotal is the price that, with its HST, gives that final total
    (so the job value, deposit and payment schedule need no other change); gross and grossTax are the figures before the discount. */
@@ -3943,8 +3948,10 @@ function calcDoc(d,taxOf){const items=(d.items||[]).filter(i=>String(i.d||'').tr
 let docEdit=null,docJob=null,emailedDoc=null;
 function docLink(d){return location.origin+location.pathname.replace(/[^/]*$/,'')+'doc.html?t='+d.token}
 function itemRow(i,k){return `<div class="itm"><em>${k+1}</em><textarea data-k="${k}" data-f="d" rows="1" placeholder="Describe the work">${esc(i.d||'')}</textarea><input data-k="${k}" data-f="a" inputmode="decimal" placeholder="$" value="${i.a==null?'':i.a}"><button type="button" class="rm" data-rm="${k}" aria-label="Remove line">×</button></div>`}
+function paintPayList(){const el=$('d-paylist');if(!el)return;const L=docEdit&&docEdit.kind==='invoice'&&docEdit.extra&&docEdit.extra.pays||[];el.hidden=!L.length;
+  el.innerHTML=L.length?`<b>Payments received, as entered</b>${L.map(q=>`<div><span>${esc(q.date?new Date(q.date+'T12:00').toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'}):'')}${q.how?' · '+esc(q.how):''}${q.note?' · '+esc(q.note):''}</span><em>${money(q.amount)}</em></div>`).join('')}`:''}
 function readDocForm(){const d=docEdit;d.title=$('d-title').value.trim();d.date=$('d-date').value||today();
-  if(isInv(d)){d.validUntil='';d.dueDate=d.date;d.credit=Number($('d-credit').value.replace(/[^0-9.]/g,''))||0}else d.validUntil=addDays(d.date,Number($('d-valid').value)||30);
+  if(isInv(d)){d.validUntil='';d.dueDate=d.date;d.credit=Number($('d-credit').value.replace(/[^0-9.]/g,''))||0;{const x=d.extra=d.extra||{},L=docJob?payList(docJob):[];if(d.credit>0&&L.length&&Math.abs(L.reduce((t,q)=>t+q.amount,0)-d.credit)<.01)x.pays=L;else delete x.pays}}else d.validUntil=addDays(d.date,Number($('d-valid').value)||30);
   d.lump=$('d-lump').value.replace(/[^0-9.]/g,'')||null;d.hst=$('d-hst').checked;d.depositPct=Number($('d-dep').value)||0;d.notes=$('d-notes').value.trim();d.terms=$('d-terms').value.trim();
   if(!isInv(d)&&!isChg(d)){const x=d.extra=d.extra||{},dv=Math.round((Number(String($('d-disc').value||'').replace(/[^0-9.]/g,''))||0)*100)/100;if(dv>0)x.discount=dv;else delete x.discount}
   const schedNow=isCon(d)?conSchedEdit.map(r=>({d:String(r.d||'').trim(),pct:Number(r.pct)||0,hst:!!r.hst})).filter(r=>r.d||r.pct):null;
@@ -4049,7 +4056,7 @@ function openDoc(d,r,kind){docJob=r;
   $('d-notelbl').textContent=con?'Special conditions':'Notes';$('d-notehead').textContent=con?'Special conditions and terms':'Notes and terms';$('d-terms').rows=con?14:7;
   if(con){const x=docEdit.extra||(docEdit.extra={}),c=x.customer||{};['name','address','city','postal','phone','email'].forEach(k=>$('k-'+k).value=c[k]||'');
     $('k-start').value=x.start||'';$('k-end').value=x.end||'';$('k-warranty').value=x.warranty||'1 year';$('k-permits').value=x.permits||'Not required';
-    conSchedEdit=JSON.parse(JSON.stringify(x.schedule&&x.schedule.length?x.schedule:conSched(docEdit.depositPct,docEdit.hst)));if(conSchedEdit.every(z=>z.hst===undefined))conSchedEdit.forEach(z=>z.hst=!!docEdit.hst);sigDrawing=false;paintOurSig()}$('d-creditrow').hidden=!inv;$('d-credit').value=docEdit.credit||'';
+    conSchedEdit=JSON.parse(JSON.stringify(x.schedule&&x.schedule.length?x.schedule:conSched(docEdit.depositPct,docEdit.hst)));if(conSchedEdit.every(z=>z.hst===undefined))conSchedEdit.forEach(z=>z.hst=!!docEdit.hst);sigDrawing=false;paintOurSig()}$('d-creditrow').hidden=!inv;$('d-credit').value=docEdit.credit||'';paintPayList();
   $('d-scopehead').textContent=inv?'Description':chg?'Extra work':'Scope of work';$('d-scopenote').hidden=inv||chg;$('d-notes').placeholder=con?'e.g. Owner supplies tiles and fixtures. Work hours 8 AM to 5 PM.':'e.g. Materials supplied by customer. Timeline 5–7 working days.';$('d-termsrow').hidden=inv&&!docEdit.terms;
   $('d-title').value=docEdit.title;$('d-date').value=docEdit.date;
   const vd=docEdit.validUntil?dayDiff(docEdit.validUntil,docEdit.date):30;$('d-valid').value=[15,30,60,90].includes(vd)?String(vd):'30';

@@ -175,7 +175,7 @@ function render(){accepted=d.status==='accepted';
       ${d.hst?`<div><span>${esc(hstLabel)}</span><span>${money(after?x.grossTax:d.tax)}</span></div>`:''}
       ${disc>0?`<div><span>Discount</span><span style="color:#2f7d4f">−${money(disc)}</span></div>`:''}
       <div class="${inv&&credit?'':'grand'}"><span>Total${d.hst||inv?'':' (HST not included)'}</span><span>${money(d.total)}${inv&&credit?'':' CAD'}</span></div>
-      ${inv&&credit?`<div><span>Less payments received</span><span>−${money(credit)}</span></div><div class="grand"><span>Balance due</span><span>${money(due)} CAD</span></div>`:''}
+      ${inv&&credit?`${Array.isArray(x.pays)&&x.pays.length?x.pays.map(q=>`<div><span>Payment received ${esc(fdate(q.date))}${q.how?' · '+esc(q.how):''}${q.note?' · '+esc(q.note):''}</span><span>−${money(q.amount)}</span></div>`).join(''):`<div><span>Less payments received</span><span>−${money(credit)}</span></div>`}<div class="grand"><span>Balance due</span><span>${money(due)} CAD</span></div>`:''}
     </div>
     ${paidInv?`<div class="paidstamp">PAID${d.paid_at?' · '+fdate(d.paid_at):''}${d.paid_method?' · '+esc(d.paid_method):''}</div>`:''}
     ${inv&&!paidInv?`<div class="sched"><div class="lbl">How to pay · ${d.due_date&&d.due_date!==d.date?'due '+fdate(d.due_date):'due on receipt'}</div>
