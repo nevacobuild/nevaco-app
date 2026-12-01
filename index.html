@@ -1604,7 +1604,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.69 (Nov 30) · Report with receipts';
+const APP_VERSION='1.70 (Nov 30) · Cash and bank split';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -3028,6 +3028,19 @@ function paintReport(){const r=repJob?job(repJob.id):null;if(!r){closeReport();r
         ${lines.length?lines.map((x,i)=>`<tr><td class="sm">${i+1}</td><td>${x.date?fmtDate(x.date):''}</td><td>${esc(x.cat)}</td><td>${esc(x.d)}</td><td>${esc(x.who===x.d?'':x.who)}</td><td>${esc(x.by)}</td><td class="sm">${esc(x.ref)}</td><td class="sm">${esc(x.pm)}</td><td class="n">${cents(x.amt)}</td><td class="sm">${esc(x.notes)}</td></tr>`).join(''):`<tr><td colspan="10" class="rp-none">No expenses yet</td></tr>`}</tbody>
         <tfoot><tr><td colspan="8">Total expenses (before returns)</td><td class="n">${cents(f.spent)}</td><td></td></tr></tfoot></table>
       ${f.owed?`<p class="rp-note">Not paid yet: ${money(f.owed)} of contractor work in the job plan (not counted above).</p>`:''}</section>
+    <section><h4>Cash and bank: who takes what</h4>${(()=>{
+      const cashAll=r2((r.payments||[]).filter(isCashPay).reduce((t,p)=>t+(+p.amount||0),0)),heldAll=r2(PARTNERS.reduce((t,n)=>t+(f.held[n]||0),0)),noName=r2(cashAll-heldAll);
+      const bankIn=r2(f.rec-cashAll),isPers=x=>x.pm==='personal',isBc=x=>x.pm==='bcash';
+      const eBank=r2(f.xs.filter(x=>!isPers(x)&&!isBc(x)).reduce((t,x)=>t+x.amount,0)+f.labT.reduce((t,x)=>t+(+x.cost||0),0)),eBc=r2(f.xs.filter(isBc).reduce((t,x)=>t+x.amount,0));
+      const bcBy=Object.fromEntries(PARTNERS.map(n=>[n,r2(f.xs.filter(x=>isBc(x)&&String(x.by||'').toLowerCase()===n.toLowerCase()).reduce((t,x)=>t+x.amount,0))]));
+      const avail=r2(bankIn+f.salesGross-eBank-f.hstTotal),sp=f.split(f.profit);
+      const rows=sp.map(([n,v])=>{const own=f.own[n]||0,hand=r2((f.held[n]||0)-(bcBy[n]||0)),due=r2(v+own);return{n,v,own,due,hand,take:r2(due-hand)}});
+      const takeAll=r2(rows.reduce((t,x)=>t+x.take,0)),gap=r2(avail-takeAll);
+      return `<table class="rp-t rp-split"><thead><tr><th>Partner</th><th class="n">Share of profit</th><th class="n">+ Paid from own pocket</th><th class="n">= Should get in total</th><th class="n">− Cash already in hand</th><th class="n">= Take from the bank account</th></tr></thead><tbody>
+        ${rows.map(x=>`<tr><td><b>${x.n}</b></td><td class="n">${neg(x.v)}</td><td class="n">${x.own?cents(x.own):'—'}</td><td class="n">${neg(x.due)}</td><td class="n">${x.hand?cents(x.hand):'—'}</td><td class="n"><b>${neg(x.take)}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td class="n">${neg(f.profit)}</td><td class="n">${cents(r2(rows.reduce((t,x)=>t+x.own,0)))}</td><td class="n">${neg(r2(rows.reduce((t,x)=>t+x.due,0)))}</td><td class="n">${cents(r2(rows.reduce((t,x)=>t+x.hand,0)))}</td><td class="n">${neg(takeAll)}</td></tr></tfoot></table>
+      <table class="rp-kv rp-sum" style="margin-top:8px"><tr><th>Cash received from the customer</th><td>${cents(cashAll)}</td></tr><tr><th>Received by transfer, cheque or other (into the account)</th><td>${cents(bankIn)}</td></tr>${f.salesGross?`<tr><th>Items sold (counted in the account)</th><td>${cents(f.salesGross)}</td></tr>`:''}<tr><th>− Expenses paid from the business account or card</th><td>(${cents(eBank)})</td></tr>${eBc?`<tr><th>− Expenses paid in business cash</th><td>(${cents(eBc)})</td></tr>`:''}<tr><th>− HST kept in the account for CRA</th><td>(${cents(f.hstTotal)})</td></tr><tr class="b"><th>= Money that can be taken from the account now</th><td>${neg(avail)}</td></tr></table>
+      <p class="rp-note">The cash is shared by giving each partner their equal share of profit plus what they paid from their own pocket, then taking off the cash they already hold. What is left for each partner comes from the bank account, so everyone ends equal and anyone who paid personally gets all of it back. A minus number means that partner holds more cash than they should and hands the difference to the others.${rows.filter(x=>x.take<-0.004).map(x=>` <b>${x.n} hands over ${cents(-x.take)} of the cash</b>.`).join('')}${noName>0.004?` <b>${cents(noName)} of cash has no “Received by” name</b>, so it is not counted in anyone's hand.`:''}${Math.abs(gap)>0.5?` <b>Account ${neg(avail)} vs ${neg(takeAll)} to take: ${neg(gap)} difference</b> (usually cash or business-cash expenses with no partner named, or personal expenses by a non-partner).`:' The amounts to take add up to the account balance.'}</p>`})()}</section>
     <div class="rp-two">
       <section><h4>Returns / refunds</h4><table class="rp-t"><thead><tr><th>Date</th><th>Category</th><th>Vendor</th><th>Reason</th><th class="n">Returned</th><th>Notes</th></tr></thead><tbody>
         ${f.ret.length?f.ret.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.vendor||expWho(x)||'')}</td><td>${esc(x.title)}</td><td class="n">${cents(-x.amount)}</td><td class="sm">${esc([pmShort(x.pm),x.notes].filter(Boolean).join(' · '))}</td></tr>`).join(''):`<tr><td colspan="6" class="rp-none">No returns</td></tr>`}</tbody>
