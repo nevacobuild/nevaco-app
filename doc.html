@@ -197,7 +197,7 @@ function render(){accepted=d.status==='accepted';
       <div class="row"><span>Balance on completion</span><b>${money(Number(d.total)-dep)}</b></div></div>`:''}
     ${d.notes?`<div class="block"><div class="lbl">${con?'Special conditions':'Notes'}</div><p>${esc(d.notes)}</p></div>`:''}
     ${d.terms?(two?`<div class="block clauses"><div class="lbl">Terms and conditions</div>${clauses(d.terms)}</div>`:`<div class="block"><div class="lbl">Terms</div><p>${esc(d.terms)}</p></div>`):''}
-    ${inv?'<div class="block"><p style="color:var(--ink)">Thank you for choosing NEVACO BUILD.</p></div>':''}
+    ${inv?`<div class="block"><p style="color:var(--ink)">Thank you for choosing NEVACO BUILD.</p>${/^Deposit/i.test(d.title||'')?'':`<p style="margin-top:8px">Happy with the work? A short Google review helps other homeowners find us. <a href="https://g.page/r/CUJdYhFycEXfEAI/review" target="_blank" rel="noopener">Leave a review</a></p>`}</div>`:''}
     <div class="sign" ${inv?'hidden':''}>
       <div><div class="sigline">${accepted&&d.signature?`<img src="${esc(d.signature)}" alt="Customer signature">`:''}</div>
         <div class="sigcap">${two?'Owner':'Customer'} signature${accepted?` · ${esc(d.accepted_name)} · ${fdate(d.accepted_at)}`:''}</div>
