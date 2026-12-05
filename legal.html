@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>Legal · NEVACO BUILD</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
+<style>
+/* Dark, minimal: black ground, one red, hairlines. Opens on a full-screen map: NEVACO in the centre, arrows draw out to the 10 branches one by one. */
+:root{--bg:#000;--card:#0f0f10;--card2:#1c1c1e;--line:rgba(255,255,255,.09);--label:#f5f5f7;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.32);
+  --red:#e3263c;--green:#30d158;--blue:#0a84ff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}[hidden]{display:none!important}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;unicode-bidi:isolate}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.hbar{display:flex;justify-content:space-between;align-items:center;padding:14px max(18px,env(safe-area-inset-left));position:relative;z-index:2}
+.hbar a{color:var(--label2);text-decoration:none;font-size:15px;min-height:44px;display:flex;align-items:center}
+.hbar span{font-size:12px;letter-spacing:.18em;color:var(--label3)}
+.fig{position:relative;flex:1}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cue{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--label3);font-size:12px;letter-spacing:.16em;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:fade .8s 2.6s forwards}
+.cue i{width:1px;height:26px;background:linear-gradient(var(--label3),transparent)}
+.arm{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .55s cubic-bezier(.3,.7,.2,1) forwards}
+.tipdot{fill:var(--red);opacity:0;animation:fade .3s forwards}
+.node{opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards;cursor:pointer}
+.node rect{fill:#0b0b0c;stroke:rgba(255,255,255,.16)}
+.node:hover rect,.node:focus rect{stroke:var(--red)}.node:focus{outline:none}
+.node text{fill:var(--label);font:500 13px var(--font)}
+.node .k{fill:var(--label3);font-size:11px}
+.core{opacity:0;animation:fade .9s .1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.arm{animation:none;stroke-dashoffset:0}.node,.core,.tipdot,.cue{animation:none;opacity:1}}
+
+/* content */
+.wrap{max-width:760px;margin:0 auto;padding:40px 18px 90px;display:grid;gap:22px}
+h1{font:600 clamp(32px,6vw,44px)/1.05 var(--display);margin:0;letter-spacing:-.02em}
+.sub{color:var(--label2);margin:8px 0 0}.sub .fa{display:block;margin-top:4px;font-size:15px}
+.lbl{font-size:12px;letter-spacing:.14em;color:var(--label3);margin:10px 2px -10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.prog{display:flex;align-items:baseline;gap:12px}.prog b{font:600 30px var(--display)}.prog span{color:var(--label2);font-size:14.5px}
+.meter{height:2px;background:var(--card2);margin-top:12px}.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:40px;font-size:14.5px;font-weight:500;color:var(--label)}
+.btn.solid{background:var(--label);color:#000;border-color:var(--label)}
+.agenda{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+.agenda dt{color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}.agenda dd{margin:0;color:var(--label2)}
+.top10{margin:0;padding-inline-start:22px;font-size:15px;color:var(--label2)}.top10 li{margin:7px 0}.top10 a{color:var(--label);text-decoration:none}.top10 a:hover{text-decoration:underline}
+.br{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:14px;transition:border-color .2s}
+.br.open{border-color:rgba(255,255,255,.22)}
+.br>button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;text-align:left;min-height:66px}
+.n{font:500 15px var(--display);color:var(--label3);font-variant-numeric:tabular-nums}
+.br.open .n{color:var(--red)}
+.t b{display:block;font-weight:600;font-size:17px;line-height:1.25}.t .fa{display:block;color:var(--label3);font-size:13.5px}
+.c{font-size:13px;color:var(--label3);white-space:nowrap;font-variant-numeric:tabular-nums}.c.full{color:var(--green)}
+.bd{padding:0 18px 18px;display:grid;gap:18px}
+.why{color:var(--label2);font-size:15px;border-left:2px solid var(--red);padding-left:12px}
+h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.14em;color:var(--label3);font-weight:600}
+.q{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:start;cursor:pointer}
+.q input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--label3);border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.q input:checked{background:var(--red);border-color:var(--red)}
+.q input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.q.done span{color:var(--label3);text-decoration:line-through}
+.ro .q{cursor:default}.star{color:var(--red)}
+.prep{margin:0;padding-inline-start:18px;font-size:15px;color:var(--label2)}.prep li{margin:4px 0}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;background:#000;padding:12px;font-size:16px;resize:vertical;outline:none;color:var(--label)}
+textarea:focus{border-color:rgba(255,255,255,.3)}
+.btn:focus-visible,.br>button:focus-visible,.q input:focus-visible,.doc:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* documents */
+.docs{display:grid;gap:8px}
+.doc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:#000;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 8px;text-decoration:none;min-height:60px;cursor:pointer}
+.doc .th{width:44px;height:44px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--label2);overflow:hidden;letter-spacing:.04em}
+.doc .th img{width:100%;height:100%;object-fit:cover}
+.doc b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc small{color:var(--label3);font-size:12.5px}
+.del{color:var(--label3);font-size:13px;min-height:40px;min-width:40px;padding:0 6px}.del.sure{color:var(--red)}
+.up{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;min-height:52px;color:var(--label2);font-size:14.5px;cursor:pointer}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.up.busy{opacity:.6;pointer-events:none}
+.note{font-size:12.5px;color:var(--label3);margin:0 2px}
+.banner{border:1px solid rgba(255,159,10,.4);background:rgba(255,159,10,.08);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--label2)}
+.share .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--card2);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.link{font-size:12.5px;word-break:break-all;background:#000;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--label2);margin:10px 0}
+.saved{font-size:12.5px;color:var(--label3);min-height:18px;margin:-12px 2px 0}
+.msg{max-width:420px;margin:30vh auto;text-align:center;padding:0 20px}.msg b{display:block;font-size:20px;margin-bottom:6px}.msg p{color:var(--label2);margin:0 0 16px}
+/* viewer */
+.view{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.view header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.view header b{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.view .stage{flex:1;display:grid;place-items:center;overflow:auto;padding:0 0 env(safe-area-inset-bottom)}
+.view img{max-width:100%;max-height:100%;object-fit:contain}
+.view iframe{width:100%;height:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg"><b>Loading…</b></div></div>
+<div class="view" id="viewer" hidden><header><b id="vName"></b><div class="btns"><a class="btn" id="vOpen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open</a><button class="btn solid" id="vClose">Done</button></div></header><div class="stage" id="vStage"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="legal-data.js"></script>
+<script>
+{
+const SB_URL='https://pnomirvkekhurtuigxol.supabase.co',SB_KEY='sb_publishable_hZvLBt3e7q6Ycvm1k6yEBA_YMfivV53',BUCKET='job-files';
+const safe=f=>{try{return f()}catch(e){return null}};
+const authStorage={getItem:k=>safe(()=>localStorage.getItem(k))??safe(()=>sessionStorage.getItem(k)),setItem:(k,v)=>{const keep=safe(()=>localStorage.getItem('nevaco-remember'))!=='0';safe(()=>(keep?localStorage:sessionStorage).setItem(k,v))},removeItem:k=>{safe(()=>localStorage.removeItem(k));safe(()=>sessionStorage.removeItem(k))}};
+const B=window.LEGAL_BRANCHES||[],TOP=window.LEGAL_TOP||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token=new URLSearchParams(location.search).get('t');let RO=!!token,GUEST=false;
+const GH='de652e3983d56f323592d1a422dcca905ee9de3318cae01f0c5487bca6211c0e';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const sb=window.supabase.createClient(SB_URL,SB_KEY,RO?{auth:{persistSession:false}}:{auth:{persistSession:true,autoRefreshToken:true,storage:authStorage,storageKey:'nevaco-auth'}});
+let st={checked:{},notes:{},files:{},share_on:false,share_token:''},cloud=false,signed=false;const open=new Set(),urls={};let sure=null;
+const LK='nevaco-legal-local',all=B.reduce((a,b)=>a+b.q.length,0),app=$('app');
+const ext=n=>(String(n).split('.').pop()||'').toLowerCase();
+const isImg=f=>/^image\//.test(f.mime||'')||['jpg','jpeg','png','gif','webp','heic'].includes(ext(f.name));
+const isPdf=f=>(f.mime||'')==='application/pdf'||ext(f.name)==='pdf';
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+function heroHTML(){return `<section class="hero"><div class="hbar">${RO?'<span></span>':'<a href="./">‹ Job Map</a>'}<span>LEGAL</span></div>
+  <div class="fig" id="fig"><svg id="map" role="img" aria-label="NEVACO BUILD and the ten legal branches"></svg></div>
+  <a class="cue" href="#content" style="text-decoration:none"><span>SCROLL</span><i></i></a></section>`}
+function drawMap(){
+  const svg=$('map');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2-(W<560?14:0),ph=W<560,rx=W*(ph?.33:.36),ry=H*(ph?.35:.37),lw=Math.min(W*(ph?.36:.42),280),lh=lw*386/900;
+  let s=`<g class="core"><circle cx="${cx}" cy="${cy}" r="${lw*(ph?.56:.62)}" fill="none" stroke="rgba(255,255,255,.06)"/><image href="logo-light.png" x="${cx-lw/2}" y="${cy-lh/2}" width="${lw}" height="${lh}"/></g>`;
+  B.forEach((b,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/B.length,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);
+    const r0=lw*(ph?.56:.62),sx=cx+r0*Math.cos(a),sy=cy+r0*Math.sin(a);
+    const lab=b.s,nw=Math.max(ph?86:110,lab.length*(ph?7:7.6)+(ph?22:30)),nh=ph?40:46;
+    const ex=x-Math.cos(a)*(nw/2+4)*.9,ey=y-Math.sin(a)*(nh/2+4);
+    const d=.45+i*.17,done=b.q.filter((q,j)=>st.checked[i+'-'+j]).length;
+    s+=`<path class="arm" pathLength="1" style="animation-delay:${d}s" d="M${sx} ${sy} L${ex} ${ey}"/><circle class="tipdot" style="animation-delay:${d+.5}s" cx="${ex}" cy="${ey}" r="2.2"/>
+    <g class="node" data-go="${i}" tabindex="0" role="button" aria-label="${esc(b.t)}" style="animation-delay:${d+.35}s">
+      <rect x="${x-nw/2}" y="${y-nh/2}" width="${nw}" height="${nh}" rx="${nh/2}"/>
+      <text x="${x}" y="${y-(ph?2:3)}" text-anchor="middle">${esc(lab)}</text>
+      <text class="k" x="${x}" y="${y+(ph?12:14)}" text-anchor="middle">${String(i+1).padStart(2,'0')} · ${done}/${b.q.length}</text></g>`});
+  svg.innerHTML=s;
+}
+function docsHTML(i){
+  if(RO)return '';
+  const fs=st.files[i]||[];
+  return `<div><h3>DOCUMENTS FOR THE LAWYER</h3><div class="docs">${fs.map((f,k)=>{const u=urls[f.path];return `<div class="doc" role="button" tabindex="0" data-doc="${i}:${k}"><span class="th">${isImg(f)&&u?`<img src="${esc(u)}" alt="">`:esc(ext(f.name).toUpperCase().slice(0,4)||'FILE')}</span><span><b>${esc(f.name)}</b><small>${kb(f.size||0)}</small></span><button class="del${sure===f.path?' sure':''}" data-del="${i}:${k}" aria-label="Remove ${esc(f.name)}">${sure===f.path?'Delete?':'✕'}</button></div>`}).join('')}
+   ${signed?`<label class="up" id="up${i}"><input type="file" multiple data-up="${i}" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"><span>＋ Add document or photo</span></label>`:'<p class="note">Sign in to the Job Map to add documents.</p>'}
+   ${fs.length?'<p class="note">Tap a document to show it full screen.</p>':''}</div></div>`;
+}
+function branch(b,i){
+  const n=b.q.filter((q,j)=>st.checked[i+'-'+j]).length,o=open.has(i);
+  return `<div class="br${o?' open':''}" id="b${i+1}"><button aria-expanded="${o}" data-open="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"><b>${esc(b.t)}</b><span class="fa">${esc(b.fa)}</span></span><span class="c${n===b.q.length?' full':''}">${(st.files[i]||[]).length?st.files[i].length+(st.files[i].length>1?' docs · ':' doc · '):''}${n}/${b.q.length}</span></button>
+  ${o?`<div class="bd"><div class="why">${esc(b.why)}</div>
+   <div><h3>ASK</h3>${b.q.map((q,j)=>{const k=i+'-'+j,on=!!st.checked[k];return `<label class="q${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}${RO?' disabled':''}><span>${q[1]?'<span class="star">★ </span>':''}${esc(q[0])}</span></label>`}).join('')}</div>
+   <div><h3>PREPARE</h3><ul class="prep">${b.prep.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+   ${RO?'':`<div><h3>LAWYER'S ANSWERS</h3><textarea data-n="${i}" placeholder="Notes during the meeting…">${esc(st.notes[i]||'')}</textarea></div>`}
+   ${docsHTML(i)}</div>`:''}</div>`;
+}
+function bodyHTML(){
+  const d=Object.values(st.checked).filter(Boolean).length,url=location.origin+location.pathname+'?t='+st.share_token;
+  return `<div><h1>Company legal</h1><p class="sub">What to ask, what to bring, and the documents to show — branch by branch.<span class="fa">هر شاخه رو باز کن، بپرس، تیک بزن، مدرک‌ها رو نشون بده.</span></p></div>
+  ${!RO&&!cloud?'<div class="banner">One-time setup: run <b>sql/16-legal.sql</b> in Supabase. Until then ticks and notes stay on this device and the share link is off. Documents already work.</div>':''}
+  ${RO?`<div class="banner">Read-only view shared by NEVACO BUILD.${GUEST?' <button class="btn" id="gOut" style="min-height:32px;margin-left:8px">Sign out</button>':''}</div>`:''}
+  <div class="card"><div class="prog"><b>${d}<span style="color:var(--label3)">/${all}</span></b><span>questions covered</span></div><div class="meter"><i style="width:${all?Math.round(d/all*100):0}%"></i></div></div>
+  <div class="btns"><button class="btn" id="oa">Open all</button><button class="btn" id="ca">Close all</button>${RO?'':'<button class="btn" id="cp">Copy questions + notes</button>'}</div>
+  <p class="saved" id="saved"></p>
+  <p class="lbl">THE HOUR</p>
+  <div class="card"><dl class="agenda"><dt>0–5</dt><dd>Who we are, what we build, the goal: one legal system for every situation</dd><dt>5–20</dt><dd>Show our contract — 02</dd><dt>20–30</dt><dd>Getting paid, liens, holdback — 03</dd><dt>30–40</dt><dd>Company and partners (1/3 – 2/3) — 01</dd><dt>40–48</dt><dd>Subs, insurance, licences — 04 to 06</dd><dt>48–55</dt><dd>Tax and money flow — 07</dd><dt>55–60</dt><dd>Fees, deliverables, deadlines — 10</dd></dl></div>
+  <p class="lbl">IF YOU ONLY GET 10</p>
+  <div class="card"><ol class="top10">${TOP.map(([i,j])=>{const s=B[i].q[j][0],m=s.match(/^[^?]*\?/),t=m?m[0]:s;return `<li><a href="#b${i+1}" data-go="${i}">${esc(t.length>110?t.slice(0,107)+'…':t)}</a></li>`}).join('')}</ol></div>
+  <p class="lbl">BRANCHES</p>
+  <div style="display:grid;gap:10px" class="${RO?'ro':''}">${B.map(branch).join('')}</div>
+  ${RO?'':`<p class="lbl">SHARE READ-ONLY</p><div class="card share">${cloud?`<div class="row"><span><b style="font-weight:500">Read-only link</b><br><span class="c">Questions and ticks only — no notes, no documents, no other app data</span></span><input type="checkbox" class="sw" id="shOn"${st.share_on?' checked':''} aria-label="Sharing on"></div>
+   ${st.share_on?`<div class="link" id="lk">${esc(url)}</div><div class="btns"><button class="btn solid" id="shCopy">Copy link</button><button class="btn" id="shNew">New link</button></div>`:''}`:'<span class="c">Available after the one-time setup.</span>'}</div>`}
+  <p class="note">A question list to bring to a lawyer, not legal advice. Checked Nov 2026: Consumer Protection Act, 2023 not yet in force; Construction Act changes in effect since Jan 1, 2026; Small Claims limit $50,000.</p>`;
+}
+function render(){if(!$('content')){app.innerHTML=heroHTML()+`<main class="wrap" id="content"></main>`;const ro=new ResizeObserver(drawMap);ro.observe($('map'))}
+  $('content').innerHTML=bodyHTML();drawMap()}
+function paint(){const y=scrollY;$('content').innerHTML=bodyHTML();scrollTo(0,y)}
+function redraw(){paint();signFor()}
+
+let saveT;
+function persist(){
+  safe(()=>localStorage.setItem(LK,JSON.stringify({checked:st.checked,notes:st.notes})));
+  if(!cloud)return;clearTimeout(saveT);if($('saved'))$('saved').textContent='Saving…';
+  saveT=setTimeout(async()=>{const r=await sb.from('legal_checklist').update({checked:st.checked,notes:st.notes,}).eq('id','main');if($('saved'))$('saved').textContent=r.error?'Could not save — check connection':'Saved'},500);
+}
+async function signFor(){
+  if(RO||!signed)return;const need=[];open.forEach(i=>(st.files[i]||[]).forEach(f=>{if(!urls[f.path])need.push(f.path)}));
+  if(!need.length)return;const r=await sb.storage.from(BUCKET).createSignedUrls(need,3600);
+  if(!r.error&&r.data){r.data.forEach(d=>{if(d.signedUrl)urls[d.path]=d.signedUrl});paint()}
+}
+async function listDocs(i){const r=await sb.storage.from(BUCKET).list('legal/b'+(i+1),{limit:200,sortBy:{column:'created_at',order:'asc'}});
+  if(r.error||!r.data)return;st.files[i]=r.data.filter(o=>o.id&&o.name!=='.emptyFolderPlaceholder').map(o=>({name:o.name.replace(/^\d{10,}-/,''),path:'legal/b'+(i+1)+'/'+o.name,size:(o.metadata&&o.metadata.size)||0,mime:(o.metadata&&o.metadata.mimetype)||''}))}
+function go(i){open.add(i);redraw();const el=$('b'+(i+1));el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function showDoc(i,k){
+  const f=(st.files[i]||[])[k],u=f&&urls[f.path];if(!f)return;if(!u){signFor();return}
+  $('vName').textContent=f.name;$('vOpen').href=u;
+  $('vStage').innerHTML=isImg(f)?`<img src="${esc(u)}" alt="${esc(f.name)}">`:isPdf(f)?`<iframe src="${esc(u)}" title="${esc(f.name)}"></iframe>`:`<div class="msg" style="margin:0"><b>${esc(f.name)}</b><p>Tap Open to view this file.</p></div>`;
+  $('viewer').hidden=false;
+}
+$('vClose').onclick=()=>{$('viewer').hidden=true;$('vStage').innerHTML=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('viewer').hidden)$('vClose').click()});
+
+app.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(+g.dataset.go);return}
+  const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;open.has(i)?open.delete(i):open.add(i);redraw();return}
+  const dl=e.target.closest('[data-del]');if(dl){e.stopPropagation();const[i,k]=dl.dataset.del.split(':').map(Number),f=st.files[i][k];
+    if(sure!==f.path){sure=f.path;paint();return}
+    sure=null;st.files[i].splice(k,1);paint();sb.storage.from(BUCKET).remove([f.path]).then(()=>listDocs(i)).then(paint,()=>{});return}
+  const dc=e.target.closest('[data-doc]');if(dc){const[i,k]=dc.dataset.doc.split(':').map(Number);showDoc(i,k);return}
+  if(e.target.id==='gOut'){safe(()=>sessionStorage.removeItem('nevaco-legal-guest'));location.reload();return}
+  if(e.target.id==='oa'){B.forEach((b,i)=>open.add(i));redraw()}
+  if(e.target.id==='ca'){open.clear();redraw()}
+  if(e.target.id==='cp'){const txt=B.map((b,i)=>`${i+1}. ${b.t}\n`+b.q.map((q,j)=>`  [${st.checked[i+'-'+j]?'x':' '}] ${q[1]?'★ ':''}${q[0]}`).join('\n')+(st.notes[i]?`\n  NOTES: ${st.notes[i]}`:'')+((st.files[i]||[]).length?`\n  DOCUMENTS: ${st.files[i].map(f=>f.name).join(', ')}`:'')).join('\n\n');
+    try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓'}catch(x){e.target.textContent='Copy blocked'}}
+  if(e.target.id==='shCopy'){try{await navigator.clipboard.writeText($('lk').textContent);e.target.textContent='Copied ✓'}catch(x){e.target.textContent='Select the link and copy'}}
+  if(e.target.id==='shNew'){const r=await sb.rpc('new_legal_link');if(!r.error){st.share_token=r.data;paint()}}
+});
+app.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-go],[data-doc]');if(g){e.preventDefault();g.click()}});
+app.addEventListener('change',async e=>{
+  const k=e.target.dataset&&e.target.dataset.k;
+  if(k&&!RO){if(e.target.checked)st.checked[k]=true;else delete st.checked[k];paint();drawMap();persist();return}
+  const up=e.target.dataset&&e.target.dataset.up;
+  if(up!=null&&e.target.files.length){const i=+up,lab=$('up'+i);if(lab){lab.classList.add('busy');lab.querySelector('span').textContent='Uploading…'}
+    st.files[i]=st.files[i]||[];let failed=0;
+    for(const f of e.target.files){const path=`legal/b${i+1}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;
+      const r=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined,upsert:false});
+      if(r.error){failed++;continue}}
+    await listDocs(i);redraw();if(failed&&$('saved'))$('saved').textContent=failed+' file(s) could not upload';return}
+  if(e.target.id==='shOn'){const on=e.target.checked;const r=await sb.from('legal_checklist').update({share_on:on}).eq('id','main');if(!r.error)st.share_on=on;paint()}
+});
+app.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.n;if(n==null||RO)return;st.notes[n]=e.target.value;persist()});
+
+function enterGuest(){RO=true;GUEST=true;render()}
+function loginForm(err){app.innerHTML=`<div class="msg" style="margin-top:18vh"><img src="logo-light.png" alt="NEVACO BUILD" style="width:180px;margin-bottom:26px"><b>Legal checklist</b><p>Sign in to view</p>
+  <form id="gForm" style="display:grid;gap:10px;text-align:left" autocomplete="on">
+   <input id="gU" placeholder="Username" autocomplete="username" autocapitalize="off" style="min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px">
+   <input id="gP" type="password" placeholder="Password" autocomplete="current-password" style="min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px">
+   ${err?`<p style="color:var(--red);margin:0;font-size:14px">${esc(err)}</p>`:''}
+   <button class="btn solid" style="min-height:48px;font-weight:600">Sign in</button></form>
+  <p style="margin-top:22px;font-size:13.5px"><a href="./" style="color:var(--label3)">NEVACO team? Open the Job Map</a></p></div>`;
+  $('gForm').onsubmit=async e=>{e.preventDefault();const u=$('gU').value.trim().toLowerCase(),p=$('gP').value.trim();
+    if(await sha('nevaco-legal|'+u+'|'+p)===GH){safe(()=>sessionStorage.setItem('nevaco-legal-guest','1'));enterGuest()}else loginForm('Wrong username or password')};
+  $('gU').focus()}
+function msg(t,p,btn){app.innerHTML=`<div class="msg"><b>${esc(t)}</b><p>${esc(p)}</p>${btn||''}</div>`}
+async function start(){
+  if(RO){try{const r=await sb.rpc('get_shared_legal',{p_token:token});if(r.error)throw r.error;
+      if(!r.data){msg('Link not active','This link was turned off or replaced. Ask NEVACO BUILD for a new one.');return}
+      st.checked=r.data.checked||{};render()}catch(e){msg('Could not load','Check your connection and try again.')}return}
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){if(safe(()=>sessionStorage.getItem('nevaco-legal-guest'))==='1'){enterGuest();return}loginForm();return}
+  signed=true;const local=safe(()=>JSON.parse(localStorage.getItem(LK)||'null'));
+  const r=await sb.from('legal_checklist').select('*').eq('id','main').maybeSingle();
+  if(!r.error&&r.data){cloud=true;st={...r.data,checked:r.data.checked||{},notes:r.data.notes||{},files:{}};
+    if(local&&!Object.keys(st.checked).length&&!Object.keys(st.notes).length&&(Object.keys(local.checked||{}).length||Object.keys(local.notes||{}).length)){st.checked=local.checked||{};st.notes=local.notes||{};persist()}}
+  else if(local){st.checked=local.checked||{};st.notes=local.notes||{}}
+  render();await Promise.all(B.map((b,i)=>listDocs(i)));paint();
+}
+start();
+}
+</script>
+</body>
+</html>

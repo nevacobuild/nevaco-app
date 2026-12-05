@@ -1078,6 +1078,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
   <button class="navbtn" data-tab="crew" aria-selected="false"><span class="ni" style="--nc:#a2845e"><svg class="i" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19v2.5h-19z"/><path d="M10 7.2V5h4v2.2"/></svg></span>Contractors<em class="scount" hidden></em></button>
   <button class="navbtn" data-tab="cust" aria-selected="false"><span class="ni" style="--nc:#af52de"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-3.5-5.8"/></svg></span>Customers<em id="custCount" hidden></em></button>
   <button class="navbtn" data-tab="cost" aria-selected="false"><span class="ni" style="--nc:#34c759"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Job Costing</button>
+  <button class="navbtn" id="legalNav" aria-selected="false"><span class="ni" style="--nc:#5e5ce6"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>Legal</button>
   <button class="newbtn" id="addBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Customer</button>
 </nav>
 <main class="main">
@@ -1432,7 +1433,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
       <button class="row" data-more="part"><span class="ni" style="--nc:#ff2d55"><svg class="i" viewBox="0 0 24 24"><path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2L11.4 7a3 3 0 0 1 3.6-.5l.6.3a3 3 0 0 0 2.3.2L21 6M3 6l3.1 1a3 3 0 0 0 2.3-.2M21 13l-2 2M3 13l7.3 7.3a1.4 1.4 0 0 0 2-2"/></svg></span>Partners<em class="pcount" hidden></em></button>
       <button class="row" data-more="crew"><span class="ni" style="--nc:#a2845e"><svg class="i" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19v2.5h-19z"/><path d="M10 7.2V5h4v2.2"/></svg></span>Contractors<em class="scount" hidden></em></button>
       <button class="row" data-more="cost"><span class="ni" style="--nc:#34c759"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Job Costing</button>
-      
+      <button class="row" data-more="legal"><span class="ni" style="--nc:#5e5ce6"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>Legal</button>
     </div><div class="group"><button class="row" data-more="acct"><span class="ni" style="--nc:#8e8e93"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Account & notifications</button></div></div>
   </div>
 </div>
@@ -1609,7 +1610,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.79 (Nov 30) · Report PDF without browser header and footer';
+const APP_VERSION='1.84 (Nov 30) · Report PDF without browser header/footer, plus Legal page';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -3560,8 +3561,8 @@ function setTab(t){const was=tab;tab=t;syncDock();
 }
 let mapFitted=false;
 document.addEventListener('click',e=>{const b=e.target.closest('.side [data-tab],.tabbar [data-tab]');if(!b)return;if(isPhone()&&(selId||custSel||partSel||subSel))closeDetail();setTab(b.dataset.tab)});
-$('moreBtn').onclick=()=>showModal('moreModal');$('moreClose').onclick=()=>hideModal('moreModal');$('moreModal').onclick=e=>{if(e.target.id==='moreModal'){hideModal('moreModal');return}
-  const b=e.target.closest('[data-more]');if(!b)return;hideModal('moreModal');const k=b.dataset.more;if(k==='find'){setTimeout(openFind,280);return}if(k==='acct'){setTimeout(()=>$('acctBtn').click(),280);return}if(isPhone()&&(selId||custSel||partSel||subSel))closeDetail();setTab(k)};
+$('legalNav').onclick=()=>{location.href='legal.html'};$('moreBtn').onclick=()=>showModal('moreModal');$('moreClose').onclick=()=>hideModal('moreModal');$('moreModal').onclick=e=>{if(e.target.id==='moreModal'){hideModal('moreModal');return}
+  const b=e.target.closest('[data-more]');if(!b)return;hideModal('moreModal');const k=b.dataset.more;if(k==='legal'){location.href='legal.html';return}if(k==='find'){setTimeout(openFind,280);return}if(k==='acct'){setTimeout(()=>$('acctBtn').click(),280);return}if(isPhone()&&(selId||custSel||partSel||subSel))closeDetail();setTab(k)};
 function renderMoreCount(){const v=sel=>{const e=document.querySelector(sel);return e&&!e.hidden?(+e.textContent||0):0};const n=v('#custCount')+v('#partCount')+v('.side .scount');document.querySelectorAll('.mcount').forEach(x=>{x.textContent='';x.hidden=true})}
 
 /* ---------- detail ---------- */
