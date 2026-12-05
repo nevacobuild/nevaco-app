@@ -1610,7 +1610,7 @@ select.paym{margin-left:0;border:0;background:var(--card2);border-radius:7px;fon
 if(typeof L==='undefined'){const m=document.getElementById('map');m.style.cssText+='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--label2)';m.innerHTML='The map could not load.<br>Open this file in Chrome or Safari with internet on.'}
 (function(){
 const HAS_MAP=typeof L!=='undefined';
-const APP_VERSION='1.85 (Dec 5) · Final invoice asks for a Google review';
+const APP_VERSION='1.86 (Dec 5) · Quick reply on new leads (text, WhatsApp, email draft ready)';
 const IC={
  lead:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
  visit:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -2639,13 +2639,18 @@ const LTPL={
  visit:{n:'Confirm visit',t:r=>`Hi ${firstName(r)},\n\nThis is to confirm our site visit${r.ms.visit?.date?` on ${new Date(r.ms.visit.date+'T12:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}${r.ms.visit.time?' at '+fmtTime(r.ms.visit.time):''}`:''} at ${r.address||'your home'}.\n\nSee you then.\n\nBest regards,`},
  follow:{n:'Follow up estimate',t:r=>`Hi ${firstName(r)},\n\nJust following up on the estimate I sent for your ${String(r.type||'project').toLowerCase()}. Do you have any questions, or would you like to adjust anything?\n\nWe can usually start within two weeks of signing.\n\nBest regards,`}
 };
+/* quick reply for a new lead: a short text that fits SMS and WhatsApp, and the 'thanks' email template for leads with an email */
+const quickText=r=>`Hi ${firstName(r)}, it's Kevin from NEVACO BUILD. Thanks for reaching out about your ${String(r.type||'project').toLowerCase()}. When would be a good time for a free site visit? I can usually come within a few days, evenings included. If it's easier, you can also send a few photos of the space first.`;
+const leadPh=r=>{const p=String(r.phone||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return p.length>=10?p:''};
 function leadConvHtml(r){
   const ms=jmsgs(r),hs=srcKey(r)==='homestars',hsUrl=[...ms].reverse().flatMap(m=>m.att).find(a=>a.url)?.url;
   const d=drafts['j:'+r.id]||{s:jmails(r).filter(m=>m.subject&&m.threadId!=='homestars').at(-1)?.subject?'Re: '+jmails(r).filter(m=>m.subject&&m.threadId!=='homestars').at(-1).subject.replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i,''):`Your ${String(r.type||'renovation').toLowerCase()} · NEVACO BUILD`,t:''};
   const st=leadState(r);
+  if(st==='new'&&r.email&&!drafts['j:'+r.id])d.t=LTPL.thanks.t(r);   // a new lead opens with the reply ready; nothing is sent until you tap Send
+  const ph=leadPh(r),qr=isLead(r)&&!r.lost&&st!=='replied';
   return `<div class="block" id="jConv"><div class="label">Messages${ms.length?` <span>${jmails(r).length}</span>`:''}</div>
     ${isLead(r)&&!r.lost?`<div class="lstate" style="--c:var(${LST[st].c})"><i></i><b>${st==='reply'?'Waiting for your reply':st==='new'?'New lead · not contacted yet':'You replied'}</b>
-      <span class="qa">${hs&&hsUrl?`<a class="btn gray" href="${esc(hsUrl)}" target="_blank" rel="noopener">Open HomeStars</a>`:''}${st!=='replied'?`${hs?'<button class="btn gray" data-qa="homestars">Replied on HomeStars</button>':''}<button class="btn gray" data-qa="phone">Log call</button>`:''}</span></div>`:''}
+      <span class="qa">${qr&&r.email?`<button class="btn" data-qs="mail">Quick reply</button>`:''}${qr&&ph?`<a class="btn gray" data-qs="sms" href="sms:+1${ph}?&body=${encodeURIComponent(quickText(r))}">Text</a><a class="btn gray" data-qs="wa" target="_blank" rel="noopener" href="https://wa.me/1${ph}?text=${encodeURIComponent(quickText(r))}">WhatsApp</a>`:''}${hs&&hsUrl?`<a class="btn gray" href="${esc(hsUrl)}" target="_blank" rel="noopener">Open HomeStars</a>`:''}${st!=='replied'?`${hs?'<button class="btn gray" data-qa="homestars">Replied on HomeStars</button>':''}<button class="btn gray" data-qa="phone">Log call</button>`:''}</span></div>`:''}
     <div class="thread" id="jThread">${threadHtml(ms,r.email,r.email?'No emails with this customer yet.':hs?'Messages from HomeStars show up here.':'Add an email address to write from here.')}</div>
     ${r.email?`<div class="composer inline" id="jComp">
       <div class="tpls">${Object.entries(LTPL).map(([k,t])=>`<button data-ltpl="${k}">${t.n}</button>`).join('')}</div>
@@ -2656,7 +2661,10 @@ function leadConvHtml(r){
 function bindLeadConv(r){
   const el=$('jConv');if(!el)return;bindThread(el);threadEnd();
   el.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>b.dataset.qa==='phone'?openCall(r):leadQuick(r,b.dataset.qa));
-  const body=$('jBody');if(!body)return;
+  el.querySelectorAll('[data-qs="sms"],[data-qs="wa"]').forEach(a=>a.addEventListener('click',()=>leadReached(r,a.dataset.qs==='sms'?'Texted the customer':'Messaged on WhatsApp')));   // the message opens ready to send; tapping counts as contacted, like Send on a document
+  const qm=el.querySelector('[data-qs="mail"]');
+  const body=$('jBody');if(qm)qm.onclick=()=>{if(!body)return;$('jSubj').value=$('jSubj').value||`Your ${String(r.type||'renovation').toLowerCase()} · NEVACO BUILD`;body.value=LTPL.thanks.t(r);body.dispatchEvent(new Event('input'));body.focus();body.scrollIntoView({block:'center'})};
+  if(!body)return;
   const keep=()=>{drafts['j:'+r.id]={s:$('jSubj').value,t:$('jBody').value}};
   const grow=()=>{body.style.height='auto';body.style.height=Math.min(body.scrollHeight+2,Math.max(120,Math.round(innerHeight*.35)))+'px'};
   $('jSubj').addEventListener('input',keep);body.addEventListener('input',()=>{keep();grow()});setTimeout(grow,0);
@@ -2672,6 +2680,11 @@ async function leadQuick(r,kind){
   if(!stepDone(r,'contacted')){r.ms.contacted={done:true,date:today()}}log(r,m.body);save();
   try{await flush();await must(sb.from('partner_messages').insert({id:m.id,job_id:r.id,dir:'out',from_email:kind,body:m.body,at:m.at,created_by:me?.email||''}))}catch(e){console.error(e)}
   openDetail(r.id);render();toast('Marked as replied')}
+async function leadReached(r,text){
+  const m=addMsg({id:uid(),jobId:r.id,partnerId:null,dir:'out',from:'phone',body:text,subject:'',att:[],unread:false,at:new Date().toISOString()});
+  if(!stepDone(r,'contacted')){r.ms.contacted={done:true,date:today()}}log(r,text);save();
+  try{await flush();await must(sb.from('partner_messages').insert({id:m.id,job_id:r.id,dir:'out',from_email:'phone',body:m.body,at:m.at,created_by:me?.email||''}))}catch(e){console.error(e)}
+  openDetail(r.id);render();toast(text)}
 async function sendLead(r){
   const body=$('jBody').value.trim(),subject=$('jSubj').value.trim();
   if(!body){toast('Write a message first');$('jBody').focus();return}
